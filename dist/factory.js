@@ -242,7 +242,7 @@ function palletJack(x,z){box(.7,.15,.65,x,.27,z,M.yellow);box(.13,.1,1.2,x-.22,.
 palletJack(-4,3.15);palletJack(7.5,3.15);
 // Workers lend scale to the machinery.
 function worker(x,y,z,rotation=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rotation;g.scale.setScalar(1.35);scene.add(g);const skin=material(0xa7886c,.05,.82);function limb(a,b,r,mat){const av=new THREE.Vector3(...a),bv=new THREE.Vector3(...b);const o=cyl(r,av.distanceTo(bv),0,0,0,mat,g,10);o.position.copy(av).add(bv).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),bv.sub(av).normalize());return o;}for(const sign of [-1,1]){limb([sign*.085,.13,0],[sign*.08,.5,0],.065,M.pants);box(.14,.08,.23,sign*.09,.065,.045,M.dark,g);limb([sign*.18,.82,0],[sign*.21,.64,.04],.052,M.pants);limb([sign*.21,.64,.04],[sign*.24,.49,.08],.047,M.pants);ball(.055,sign*.24,.46,.08,skin,g);}const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.18,6,12),M.jacket);torso.position.y=.69;torso.scale.z=.66;g.add(torso);box(.285,.035,.23,0,.7,0,M.white,g);for(const sign of [-1,1])box(.028,.3,.22,sign*.09,.73,0,M.white,g);cyl(.05,.07,0,.94,0,skin,g);const head=ball(.103,0,1.055,0,skin,g);head.scale.y=1.1;const helmet=new THREE.Mesh(new THREE.SphereGeometry(.13,16,10,0,Math.PI*2,0,Math.PI/2),M.yellow);helmet.position.y=1.105;g.add(helmet);cyl(.145,.025,0,1.11,0,M.yellow,g);}
-worker(-10.9,.13,2.55,.3);worker(3.2,2.99,1.4,-.4);worker(-8.7,.13,2.7,-.5);worker(8.7,.13,1.52,-.65);worker(10.3,2.99,-4.9,1.4);
+worker(-10.9,.13,2.55,.3);worker(3.2,2.99,1.4,-.4);worker(-8.7,.13,2.7,-.5);worker(10.8,.13,2.45,-.65);worker(10.3,2.99,-4.9,1.4);
 // Loading bay shutter and hazard protection at the right end.
 box(.2,3.1,3.5,12.05,4.5,-3.7,M.dark);
 for(let y=3;y<6;y+=.17)box(.25,.045,3.1,11.92,y,-3.7,M.edge);
@@ -416,7 +416,7 @@ const laneReflection=captureFinish(5,1.05,5.55);
 for(const record of vehicleRecords){
   record.group.visible=true;
   record.paint.envMap=record.finished?laneReflection:floorReflection;
-  record.paint.envMapIntensity=record.finished?.82:.87;
+  record.paint.envMapIntensity=record.finished?.68:.87;
   for(const pane of record.glass){pane.material.envMap=record.paint.envMap;pane.material.envMapIntensity=.9;}
 }
 scene.background=originalBackground;
@@ -430,7 +430,7 @@ const mobile=()=>innerWidth<760;
 const state={time:0,speed:1,paused:false,selected:'overview',follow:false,highQuality:true,tour:false,completed:0,assetsLoaded:true};
 let cameraTween=null,followVehicle=null,last=performance.now(),dragStart=null,frameCount=0,autoOrbit=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const overviewPosition=()=>new THREE.Vector3(-22,25,34).multiplyScalar(mobile()?2.45:1);
-const views={overview:{target:[0,2.4,-.2]},welding:{target:[-6.1,4.08,.22],position:[-9.85,7.85,5.25]},painting:{target:[0,4,.1],position:[-5,7.4,11]},inspection:{target:[6.5,4,.1],position:[13,7.3,10]},finished:{target:[5.2,.9,5.55],position:[-.65,3.2,11.6]}};
+const views={overview:{target:[0,2.4,-.2]},welding:{target:[-6.1,4.08,.22],position:[-9.85,7.85,5.25]},painting:{target:[0,4,.1],position:[-5,7.4,11]},inspection:{target:[6.5,4,.1],position:[13,7.3,10]},finished:{target:[5.2,.9,5.55],position:[1.75,2.38,9.12]}};
 const zoneDefs=[{id:'welding',label:'Welding',pos:[-8.5,5,.3],size:[6,3,4],pick:[-7.6,4,.1]},{id:'painting',label:'Paint',pos:[0,5.6,.15],size:[3.8,3,2.6],pick:[0,4,.15]},{id:'inspection',label:'Optical inspection',pos:[6.5,5.8,.15],size:[3.5,3,2.8],pick:[6.4,4,.15]},{id:'finished',label:'Finished car',pos:[5.2,1.9,5.55],size:[5,2,2.4],pick:[5.2,1,5.55]}];
 const pickZones=[];for(const z of zoneDefs){const pick=box(...z.size,...z.pick,new THREE.MeshBasicMaterial({visible:false}));pick.userData.zone=z.id;pickZones.push(pick);}
 function setView(id,{immediate=false,preserveTour=false}={}){if(!views[id])return;state.selected=id;state.follow=false;followVehicle=null;autoOrbit=false;if(!preserveTour)state.tour=false;const v=views[id];const target=new THREE.Vector3(...v.target);let pos=id==='overview'?overviewPosition():new THREE.Vector3(...v.position);if(id!=='overview'&&mobile()){pos.sub(target).multiplyScalar(1.3).add(target);camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*.22,innerWidth,innerHeight);}else camera.clearViewOffset();if(immediate){camera.position.copy(pos);controls.target.copy(target);controls.update();cameraTween=null;}else cameraTween={from:camera.position.clone(),to:pos,fromTarget:controls.target.clone(),toTarget:target,start:performance.now(),duration:1250};api.onSelection?.(id);}
